@@ -12,6 +12,7 @@ import { buttonClass } from "@/components/button";
 import { Hero } from "./hero";
 import { ActionCard } from "./cards";
 import { LessonRail, type RailItem } from "./lesson-rail";
+import { WHATSAPP_PELAJAR_URL } from "@/content/pautan";
 
 export const dynamic = "force-dynamic";
 
@@ -155,6 +156,11 @@ export default async function Page() {
                 </ul>
               )}
               <p className="mt-1">Pautan Google Meet untuk sesi live dan pautan group Telegram chat dengan trainer dan fasilitator AHZ dimaklumkan dalam group WhatsApp DIY ELEKTRIK.</p>
+            </ActionCard>
+          )}
+          {enrollment && !enrollment.refunded_at && (
+            <ActionCard icon="chat" title="Group WhatsApp pelajar" action={<a className="underline underline-offset-4" href={WHATSAPP_PELAJAR_URL} target="_blank" rel="noopener noreferrer">Sertai group</a>}>
+              Sertai group khas untuk pelajar yang telah membayar.
             </ActionCard>
           )}
 

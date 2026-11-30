@@ -9,6 +9,7 @@ const ICON: Record<string, string> = {
   tool: "M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9-2-2Z",
   cert: "M6 4h12v12H6zM9 20l3-3 3 3M9 8h6M9 11h6",
   pen: "M4 20l4-1 11-11-3-3L5 16l-1 4Z",
+  chat: "M4 5h16v11H9l-5 4V5Z",
 };
 
 export function ActionCard({ icon, title, children, action }: { icon: keyof typeof ICON; title: string; children?: ReactNode; action?: ReactNode }) {
