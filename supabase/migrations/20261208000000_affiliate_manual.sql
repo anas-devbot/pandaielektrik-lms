@@ -12,7 +12,7 @@ alter table public.admin_actions add constraint admin_actions_action_check check
    'affiliate_created'));
 
 -- 2. Cipta affiliate untuk pelajar sedia ada, terus 'approved', kadar disalin dari config semasa.
-create function public.affiliate_create_manual(p_actor uuid, p_user uuid, p_code text, p_note text)
+create or replace function public.affiliate_create_manual(p_actor uuid, p_user uuid, p_code text, p_note text)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
   rate integer;
