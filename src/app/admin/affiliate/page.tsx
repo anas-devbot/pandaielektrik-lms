@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { formatRM } from "@/lib/affiliate";
 import { decryptAkaun } from "@/lib/affiliate-bank";
 import { adminClient } from "@/lib/supabase/admin";
-import { PayForm, StatusForm, TambahAffiliateForm } from "./ops-form";
+import { PadamForm, PayForm, StatusForm, TambahAffiliateForm } from "./ops-form";
 
 export const dynamic = "force-dynamic";
 const fmt = (iso: string) => new Intl.DateTimeFormat("ms-MY", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kuala_Lumpur" }).format(new Date(iso));
@@ -79,6 +79,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
             <p className="mt-2 text-warning">Belum ada akaun bank.</p>
           )}
           {(r.status === "pending" || r.status === "approved" || r.status === "suspended") && <StatusForm affiliate={r.id} status={r.status} />}
+          {r.status === "rejected" && (
+            <>
+              <p className="mt-2 text-xs text-muted">Padam hanya untuk rekod ditolak yang tiada komisen atau payout. Selepas dipadam, pemohon boleh mohon semula.</p>
+              <PadamForm affiliate={r.id} />
+            </>
+          )}
         </section>
       ))}
 
