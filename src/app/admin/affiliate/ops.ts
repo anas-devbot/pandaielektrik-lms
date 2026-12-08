@@ -15,7 +15,7 @@ const RALAT: Record<string, string> = {
   config_affiliate_tiada: "Kadar affiliate belum ditetapkan dalam config kursus.",
   actor_not_admin: "Hanya admin boleh melakukan tindakan ini.",
   bad_code: "Kod mesti 4 hingga 20 huruf atau nombor, tanpa simbol atau ruang.",
-  not_student: "Hanya akaun pelajar boleh dijadikan affiliate.",
+  staff_account: "Akaun staf tidak boleh dijadikan affiliate.",
   already_affiliate: "Akaun ini sudah ada rekod affiliate.",
   has_history: "Rekod ini ada sejarah komisen, payout atau pelarasan dan tidak boleh dipadam.",
   "duplicate key value violates unique constraint \"affiliates_code_ci\"": "Kod ini sudah digunakan. Pilih kod lain.",

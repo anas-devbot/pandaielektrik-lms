@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
       {!ujian && (
         <>
           <h2 className="mt-8 text-xl font-semibold">Tambah affiliate secara manual</h2>
-          <p className="mt-1 text-sm">Untuk pelajar yang belum mohon sendiri. Terus diluluskan. Pelajar perlu sudah ada akaun.</p>
+          <p className="mt-1 text-sm">Untuk pengguna yang belum mohon sendiri. Terus diluluskan. Akaun mesti sudah wujud (daftar dahulu). Akaun staf tidak dibenarkan.</p>
           <TambahAffiliateForm />
         </>
       )}

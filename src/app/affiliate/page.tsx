@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getProfile } from "@/lib/auth";
 import { getCourse } from "@/lib/course";
-import { formatRM } from "@/lib/affiliate";
+import { bolehAffiliate, formatRM } from "@/lib/affiliate";
 import { createClient } from "@/lib/supabase/server";
 import { buttonClass } from "@/components/button";
 import { MohonAffiliateForm } from "./forms";
@@ -94,11 +94,12 @@ export default async function Page() {
       <section className="mt-8">
         {!p ? (
           <>
-            <p>Untuk mohon, sila log masuk dahulu. Pendaftaran akaun affiliate dibuka melalui pautan jemputan.</p>
+            <p>Untuk mohon, sila log masuk atau daftar akaun dahulu. Tiada pembelian kursus diperlukan.</p>
             <Link href="/log-masuk?next=%2Faffiliate" className={buttonClass("primary", "mt-3")}>Log masuk untuk mohon</Link>
+            <Link href="/affiliate/daftar" className={buttonClass("secondary", "mt-3 ml-2")}>Daftar akaun affiliate</Link>
           </>
-        ) : p.role !== "student" ? (
-          <p>Akaun ini tidak boleh mendaftar sebagai affiliate.</p>
+        ) : !bolehAffiliate(p.role) ? (
+          <p>Akaun staf tidak boleh mendaftar sebagai affiliate.</p>
         ) : aff ? (
           <>
             <p>Anda sudah mendaftar sebagai affiliate. Status: <strong>{aff.status === "pending" ? "menunggu semakan" : aff.status === "approved" ? "diluluskan" : aff.status === "rejected" ? "tidak diluluskan" : "digantung"}</strong>.</p>
