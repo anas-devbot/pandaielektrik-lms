@@ -33,7 +33,7 @@ select pg_temp.eq('rekod affiliate_created', (select count(*)::text from admin_a
 select pg_temp.fails('pelaku bukan admin', $q$select affiliate_create_manual('ccccccc1-0000-0000-0000-0000000000b2','ccccccc1-0000-0000-0000-0000000000b2','UjiManual2','nota')$q$, 'actor_not_admin');
 select pg_temp.fails('nota kosong', $q$select affiliate_create_manual('ccccccc1-0000-0000-0000-0000000000a1','ccccccc1-0000-0000-0000-0000000000b2','UjiManual2','  ')$q$, 'note_required');
 select pg_temp.fails('kod tidak sah', $q$select affiliate_create_manual('ccccccc1-0000-0000-0000-0000000000a1','ccccccc1-0000-0000-0000-0000000000b2','uji manual','nota')$q$, 'bad_code');
-select pg_temp.fails('bukan pelajar', $q$select affiliate_create_manual('ccccccc1-0000-0000-0000-0000000000a1','ccccccc1-0000-0000-0000-0000000000c1','UjiManual3','nota')$q$, 'not_student');
+select pg_temp.fails('akaun staf', $q$select affiliate_create_manual('ccccccc1-0000-0000-0000-0000000000a1','ccccccc1-0000-0000-0000-0000000000c1','UjiManual3','nota')$q$, 'staff_account');
 select pg_temp.fails('sudah affiliate', $q$select affiliate_create_manual('ccccccc1-0000-0000-0000-0000000000a1','ccccccc1-0000-0000-0000-0000000000b1','UjiManual4','nota')$q$, 'already_affiliate');
 select pg_temp.fails('kod sudah digunakan', $q$select affiliate_create_manual('ccccccc1-0000-0000-0000-0000000000a1','ccccccc1-0000-0000-0000-0000000000b2','ujimanual1','nota')$q$, 'duplicate key value violates unique constraint "affiliates_code_ci"');
 select pg_temp.eq('tiada baris tambahan selepas semakan gagal', (select count(*)::text from affiliates where user_id='ccccccc1-0000-0000-0000-0000000000b2'), '0');

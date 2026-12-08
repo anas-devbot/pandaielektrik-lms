@@ -53,6 +53,12 @@ export function isSelfReferral(
   return buyer.userId === affiliate.userId || normalizeEmail(buyer.email) === normalizeEmail(affiliate.email);
 }
 
+/** Peranan staf tidak boleh mohon atau dijadikan affiliate. Selain itu program terbuka kepada sesiapa yang ada akaun. */
+export const PERANAN_STAF = ["reviewer", "approver", "admin"] as const;
+export function bolehAffiliate(role: string | null | undefined): boolean {
+  return !!role && !(PERANAN_STAF as readonly string[]).includes(role);
+}
+
 /** Papar sen sebagai RM (2 titik perpuluhan). Negatif untuk pelarasan. */
 export function formatRM(sen: number): string {
   return `${sen < 0 ? "-" : ""}RM${(Math.abs(sen) / 100).toFixed(2)}`;

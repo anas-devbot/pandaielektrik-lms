@@ -5,10 +5,8 @@ import { getProfile } from "@/lib/auth";
 import { AuthShell, linkCls } from "@/components/auth";
 import DaftarForm from "@/app/daftar/form";
 
-// Pautan jemputan sahaja (tidak dipautkan dari laman awam). noindex supaya tidak dikesan enjin carian.
-export const metadata = { robots: { index: false, follow: false } };
-
-// Pendaftaran akaun affiliate: akaun pelajar biasa (peranan student), tanpa pembelian kursus.
+// Program affiliate terbuka (keputusan Bos, Dec 2026): dipautkan dari /affiliate. Tiada pembelian kursus diperlukan.
+// Pendaftaran akaun affiliate: akaun pengguna biasa (peranan student). Staf tidak boleh mohon (lihat bolehAffiliate).
 // Selepas daftar, pengguna dibawa ke /affiliate/dashboard (destinasi tetap dalam daftar/actions.ts).
 export default async function Page() {
   if (await getProfile()) redirect("/affiliate");

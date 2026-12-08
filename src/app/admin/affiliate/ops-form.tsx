@@ -1,6 +1,22 @@
 "use client";
 import { useActionState } from "react";
-import { tambahAffiliate, tandaiBayar, tukarStatus } from "./ops";
+import { padamAffiliate, tambahAffiliate, tandaiBayar, tukarStatus } from "./ops";
+
+// Padam rekod affiliate ditolak. Nota wajib (disahkan di server).
+export function PadamForm({ affiliate }: { affiliate: string }) {
+  const [s, a, p] = useActionState(padamAffiliate, undefined);
+  return (
+    <form action={a} className="mt-3 flex flex-col gap-2">
+      <input type="hidden" name="affiliate" value={affiliate} />
+      <input name="note" required maxLength={300} placeholder="Sebab padam (wajib)"
+        className="rounded-md border border-border bg-paper px-3 py-2 text-base" />
+      <button disabled={p} className="min-h-10 rounded-md border border-error px-3 text-sm font-semibold text-error">
+        {p ? "Sedang padam..." : "Padam rekod ditolak"}
+      </button>
+      <Msg s={s} />
+    </form>
+  );
+}
 
 const Msg = ({ s }: { s?: { error?: string; ok?: string } }) => (<>
   {s?.error && <p role="alert" className="text-sm text-error">{s.error}</p>}

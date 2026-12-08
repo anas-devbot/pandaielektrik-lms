@@ -15,8 +15,9 @@ const RALAT: Record<string, string> = {
   config_affiliate_tiada: "Kadar affiliate belum ditetapkan dalam config kursus.",
   actor_not_admin: "Hanya admin boleh melakukan tindakan ini.",
   bad_code: "Kod mesti 4 hingga 20 huruf atau nombor, tanpa simbol atau ruang.",
-  not_student: "Hanya akaun pelajar boleh dijadikan affiliate.",
+  staff_account: "Akaun staf tidak boleh dijadikan affiliate.",
   already_affiliate: "Akaun ini sudah ada rekod affiliate.",
+  has_history: "Rekod ini ada sejarah komisen, payout atau pelarasan dan tidak boleh dipadam.",
   "duplicate key value violates unique constraint \"affiliates_code_ci\"": "Kod ini sudah digunakan. Pilih kod lain.",
 };
 const mesej = (e: { message: string }) => RALAT[e.message] ?? "Tindakan gagal. Cuba lagi.";
@@ -34,6 +35,20 @@ export async function tukarStatus(_: OpState, form: FormData): Promise<OpState> 
   revalidatePath("/admin/affiliate");
   revalidatePath("/affiliate/dashboard");
   return { ok: "Status dikemas kini." };
+}
+
+// Admin padam rekod affiliate yang DITOLAK (tiada sejarah kewangan). Nota wajib. Pemohon boleh mohon semula.
+export async function padamAffiliate(_: OpState, form: FormData): Promise<OpState> {
+  const me = await requireRole(["admin"]);
+  const { error } = await adminClient().rpc("affiliate_delete_rejected", {
+    p_actor: me.id,
+    p_affiliate: String(form.get("affiliate") ?? ""),
+    p_note: String(form.get("note") ?? ""),
+  });
+  if (error) return { error: RALAT[error.message] ?? mesej(error) };
+  revalidatePath("/admin/affiliate");
+  revalidatePath("/admin");
+  return { ok: "Rekod dipadam. Direkod dalam admin_actions. Pemohon boleh mohon semula." };
 }
 
 // Admin tambah affiliate untuk pelajar sedia ada. Terus 'approved'. Nota wajib. Emel dicari melalui find_user_by_email.

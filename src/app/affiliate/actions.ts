@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getProfile } from "@/lib/auth";
 import { getCourse } from "@/lib/course";
-import { parseRefParam } from "@/lib/affiliate";
+import { bolehAffiliate, parseRefParam } from "@/lib/affiliate";
 import { adminClient } from "@/lib/supabase/admin";
 
 export type AffiliateState = { error?: string; ok?: string } | undefined;
@@ -11,7 +11,7 @@ export type AffiliateState = { error?: string; ok?: string } | undefined;
 export async function mohonAffiliate(_: AffiliateState, form: FormData): Promise<AffiliateState> {
   const p = await getProfile();
   if (!p) return { error: "Sila log masuk dahulu." };
-  if (p.role !== "student") return { error: "Akaun ini tidak boleh mendaftar sebagai affiliate." };
+  if (!bolehAffiliate(p.role)) return { error: "Akaun staf tidak boleh mendaftar sebagai affiliate." };
   if (form.get("terms") !== "on") return { error: "Sila setuju dengan draf terma affiliate." };
   const code = parseRefParam(String(form.get("code") ?? "").trim());
   if (!code) return { error: "Kod mesti 4 hingga 20 huruf atau nombor, tanpa simbol atau ruang." };

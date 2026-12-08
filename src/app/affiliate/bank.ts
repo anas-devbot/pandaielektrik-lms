@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getProfile } from "@/lib/auth";
+import { bolehAffiliate } from "@/lib/affiliate";
 import { encryptAkaun, last4, normalAkaun } from "@/lib/affiliate-bank";
 import { BANK_LIST } from "@/lib/bank-list";
 import { adminClient } from "@/lib/supabase/admin";
@@ -11,7 +12,7 @@ export type BankState = { error?: string; ok?: string } | undefined;
 export async function simpanBank(_: BankState, form: FormData): Promise<BankState> {
   const p = await getProfile();
   if (!p) return { error: "Sila log masuk dahulu." };
-  if (p.role !== "student") return { error: "Akaun ini tidak mempunyai akaun affiliate." };
+  if (!bolehAffiliate(p.role)) return { error: "Akaun staf tidak mempunyai akaun affiliate." };
 
   const bank = String(form.get("bank_name") ?? "");
   if (!(BANK_LIST as readonly string[]).includes(bank)) return { error: "Pilih bank dari senarai." };
