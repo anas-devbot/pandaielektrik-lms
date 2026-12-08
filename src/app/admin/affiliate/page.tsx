@@ -10,23 +10,21 @@ const fmt = (iso: string) => new Intl.DateTimeFormat("ms-MY", { dateStyle: "medi
 const STATUS: Record<string, string> = { pending: "Menunggu semakan", approved: "Diluluskan", rejected: "Ditolak", suspended: "Digantung" };
 const KOMISEN: Record<string, string> = { pending: "Menunggu", approved: "Diluluskan", paid: "Dibayar", reversed: "Dibatalkan" };
 
-// Modul affiliate admin: status, bank, payout dan komisen. Dua mod: akaun sebenar (default) atau akaun ujian (?akaun=ujian).
+// Modul affiliate admin: status, bank, payout dan komisen. Hanya akaun sebenar (akaun ujian disembunyikan, is_test = false).
 // Nombor akaun didekripsi di server, admin sahaja. Nilai akaun TIDAK dilog.
-export default async function Page({ searchParams }: { searchParams: Promise<{ akaun?: string }> }) {
+export default async function Page() {
   await requireRole(["admin"]);
-  const { akaun } = await searchParams;
-  const ujian = akaun === "ujian";
   const db = adminClient();
   const key = process.env.AFFILIATE_BANK_KEY;
 
   const [{ data: affRows, error: e1 }, { data: payRows }, { data: comRows }] = await Promise.all([
     db.from("affiliates")
       .select("id, code, status, is_test, rate_pct, created_at, user_id, bank_name, bank_account_name, bank_account_enc, bank_account_last4, bank_updated_at, profiles!affiliates_user_id_fkey(full_name)")
-      .eq("is_test", ujian).order("created_at", { ascending: false }),
+      .eq("is_test", false).order("created_at", { ascending: false }),
     db.from("payouts").select("id, period, total_sen, status, paid_at, payment_ref, affiliates!inner(code, is_test)")
-      .eq("affiliates.is_test", ujian).order("period", { ascending: false }).order("created_at", { ascending: false }).limit(200),
+      .eq("affiliates.is_test", false).order("period", { ascending: false }).order("created_at", { ascending: false }).limit(200),
     db.from("affiliate_commissions").select("amount_sen, status, created_at, approved_at, is_test, affiliates(code)")
-      .eq("is_test", ujian).order("created_at", { ascending: false }).limit(100),
+      .eq("is_test", false).order("created_at", { ascending: false }).limit(100),
   ]);
 
   // Emel pemohon dari auth.users (admin sahaja).
@@ -43,23 +41,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
     <main className="mx-auto w-full max-w-3xl p-6">
       <Link className="text-sm underline" href="/admin">&larr; Admin</Link>
       <h1 className="mt-2 text-2xl font-semibold">Affiliate</h1>
-      <p className="mt-1 text-sm">
-        Mod: <strong>{ujian ? "akaun ujian" : "akaun sebenar"}</strong> ·{" "}
-        {ujian ? <Link className="underline" href="/admin/affiliate">lihat akaun sebenar</Link> : <Link className="underline" href="/admin/affiliate?akaun=ujian">lihat akaun ujian</Link>}
-      </p>
       {e1 && <p role="alert" className="mt-4 text-sm text-error">Gagal memuat senarai affiliate.</p>}
       {!key && <p role="alert" className="mt-4 text-sm text-error">AFFILIATE_BANK_KEY belum dikonfigurasi. Nombor akaun tidak dapat dipaparkan.</p>}
 
       <h2 className="mt-8 text-xl font-semibold">Menunggu tindakan</h2>
       <p className="mt-1 text-sm">Permohonan affiliate menunggu semakan: {menunggu}. Payout menunggu bayaran: {(payRows ?? []).filter((p) => p.status === "due").length} ({formatRM(dueSum)}).</p>
 
-      {!ujian && (
-        <>
-          <h2 className="mt-8 text-xl font-semibold">Tambah affiliate secara manual</h2>
-          <p className="mt-1 text-sm">Untuk pengguna yang belum mohon sendiri. Terus diluluskan. Akaun mesti sudah wujud (daftar dahulu). Akaun staf tidak dibenarkan.</p>
-          <TambahAffiliateForm />
-        </>
-      )}
+      <h2 className="mt-8 text-xl font-semibold">Tambah affiliate secara manual</h2>
+      <p className="mt-1 text-sm">Untuk pengguna yang belum mohon sendiri. Terus diluluskan. Akaun mesti sudah wujud (daftar dahulu). Akaun staf tidak dibenarkan.</p>
+      <TambahAffiliateForm />
 
       <h2 className="mt-8 text-xl font-semibold">Affiliate & akaun bank</h2>
       {affs.length === 0 && <p className="mt-2 text-sm">Tiada affiliate dalam mod ini.</p>}
