@@ -8,11 +8,11 @@ alter table public.admin_actions add constraint admin_actions_action_check check
   ('manual_grant','extend_access','refund','refund_override','energize_approval','manual_submission','extra_attempts',
    'identity_verified','certificate_revoked','energize_cancelled','practical_result','telegram_link_set','config_changed','session_saved','phone_changed',
    'catalog_changed','staff_added','staff_role_changed','staff_deactivated',
-   'affiliate_approved','affiliate_rejected','affiliate_suspended','affiliate_payout_paid','affiliate_adjustment',
+   'affiliate_approved','affiliate_rejected','affiliate_suspended','affiliate_payout_paid','affiliate_adjustment','affiliate_bank_changed',
    'affiliate_created'));
 
 -- 2. Cipta affiliate untuk pelajar sedia ada, terus 'approved', kadar disalin dari config semasa.
-create function public.affiliate_create_manual(p_actor uuid, p_user uuid, p_code text, p_note text)
+create or replace function public.affiliate_create_manual(p_actor uuid, p_user uuid, p_code text, p_note text)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
   rate integer;
