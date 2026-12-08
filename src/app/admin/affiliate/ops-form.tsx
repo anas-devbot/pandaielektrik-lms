@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { tandaiBayar, tukarStatus } from "./ops";
+import { tambahAffiliate, tandaiBayar, tukarStatus } from "./ops";
 
 const Msg = ({ s }: { s?: { error?: string; ok?: string } }) => (<>
   {s?.error && <p role="alert" className="text-sm text-error">{s.error}</p>}
@@ -27,6 +27,25 @@ export function StatusForm({ affiliate, status }: { affiliate: string; status: s
           <button name="to" value="suspended" disabled={p} className={`${btn} border-error text-error`}>Gantung</button>
         )}
       </div>
+      <Msg s={s} />
+    </form>
+  );
+}
+
+// Admin tambah affiliate manual (pelajar sedia ada). Kod dan nota wajib.
+export function TambahAffiliateForm() {
+  const [s, a, p] = useActionState(tambahAffiliate, undefined);
+  return (
+    <form action={a} className="mt-3 flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+      <input name="email" type="email" required placeholder="Emel pelajar (akaun mesti sudah wujud)"
+        className="rounded-md border border-border bg-paper px-3 py-2 text-base" />
+      <input name="code" required minLength={4} maxLength={20} pattern="[A-Za-z0-9]{4,20}" placeholder="Kod rujukan (4 hingga 20 huruf atau nombor)"
+        className="rounded-md border border-border bg-paper px-3 py-2 text-base" />
+      <input name="note" required maxLength={300} placeholder="Sebab (wajib)"
+        className="rounded-md border border-border bg-paper px-3 py-2 text-base" />
+      <button disabled={p} className="min-h-10 rounded-md border border-ink bg-ink px-3 text-sm font-semibold text-paper">
+        {p ? "Sedang simpan..." : "Tambah dan luluskan"}
+      </button>
       <Msg s={s} />
     </form>
   );

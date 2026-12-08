@@ -21,13 +21,14 @@ const TPL: Record<keyof typeof L, string> = {
 export default async function Page() {
   await requireRole(["admin"]);
   const db = adminClient();
-  const [subj, prac, pracE, refunds, events, stuck] = await Promise.all([
+  const [subj, prac, pracE, refunds, events, stuck, affPend] = await Promise.all([
     db.from("submissions").select("id, enrollment_id, type, created_at, claimed_by, enrollments!submissions_enrollment_id_fkey(profiles!enrollments_user_id_fkey(full_name))").eq("status", "pending").in("type", ["subjective", "schematic"]).order("created_at"),
     db.from("submissions").select("id, enrollment_id, type, created_at, enrollments!submissions_enrollment_id_fkey(profiles!enrollments_user_id_fkey(full_name))").eq("status", "pending").in("type", ["form", "video"]).order("created_at"),
     db.from("enrollments").select("id, energize_approved_at, profiles!enrollments_user_id_fkey(full_name)").eq("stage", "practical").is("practical_result", null),
     db.from("refund_requests").select("id, status, created_at").in("status", ["auto_failed", "letter_uploaded", "approved"]).order("created_at"),
     db.from("payment_events").select("id, transaction_id, order_number, outcome, amount, received_at").in("outcome", ["already_paid", "amount_mismatch", "unknown_order"]).order("received_at", { ascending: false }).limit(20),
     db.rpc("stuck_students"),
+    db.from("affiliates").select("id, code, user_id, created_at, profiles!affiliates_user_id_fkey(full_name)").eq("status", "pending").eq("is_test", false).order("created_at"),
   ]);
   const ids = (pracE.data ?? []).map((x) => x.id);
   const { data: latest } = ids.length ? await db.from("submissions").select("enrollment_id, type, status, attempt_no").in("type", ["form", "video"]).in("enrollment_id", ids).order("attempt_no", { ascending: false }) : { data: [] };
@@ -39,10 +40,14 @@ export default async function Page() {
   const msg = (r: (typeof stuckRows)[number]) => TPL[r.reason].replace("{nama}", r.full_name).replace("{hari}", String(r.detail.days ?? r.detail.days_left ?? "")).replace("{tarikh}", new Intl.DateTimeFormat("ms-MY", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date(r.access_ends_at)));
   const nSubj = subj.data?.length ?? 0, nEvents = events.data?.length ?? 0, nRefund = refunds.data?.length ?? 0;
   const nPrac = (prac.data?.length ?? 0) + waitResult.length;
-  const total = nSubj + nEvents + nRefund + nPrac + waitApproval.length;
+  // Permohonan affiliate menunggu (akaun sebenar). Emel diambil dari auth.users, sama seperti halaman pelajar.
+  const affRows = affPend.data ?? [];
+  const affEmel = await Promise.all(affRows.map((a) => db.auth.admin.getUserById(a.user_id).then((x) => x.data.user?.email ?? "—")));
+  const nAff = affRows.length;
+  const total = nSubj + nEvents + nRefund + nPrac + waitApproval.length + nAff;
   return (
     <main>
-      <SetNavCounts counts={{ "/admin": total, "/admin/queue": nSubj + (prac.data?.length ?? 0), "/admin/bekalan": waitApproval.length, "/admin/refund": nRefund }} />
+      <SetNavCounts counts={{ "/admin": total, "/admin/queue": nSubj + (prac.data?.length ?? 0), "/admin/bekalan": waitApproval.length, "/admin/refund": nRefund, "/admin/affiliate": nAff }} />
       <h1 className="font-serif text-2xl font-semibold">Menunggu tindakan</h1>
       <p className="mt-0.5 text-sm text-muted">{total === 0 ? "Tiada perkara menunggu anda." : `${total} perkara menunggu anda.`}</p>
 
@@ -52,6 +57,7 @@ export default async function Page() {
         <Tile n={nSubj} label="Semakan subjektif / skematik" />
         <Tile n={nRefund} label="Refund" />
         <Tile n={nPrac} label="Praktikal menunggu" />
+        <Tile n={nAff} label="Permohonan affiliate" />
       </div>
 
       <div className="mt-2 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5">
@@ -75,6 +81,11 @@ export default async function Page() {
 
           <Box title="Semakan subjektif dan skematik" n={nSubj}>
             {(subj.data ?? []).slice(0, 10).map((x) => <Person key={x.id} name={nm(x)} sub={<>{x.type === "subjective" ? "subjektif" : "skematik"}{x.claimed_by ? <span className="ml-2 rounded-full border border-gold px-2 py-0.5 text-gold-text">dituntut</span> : null}</>} right={`menunggu ${age(x.created_at)} hari`} href={`/staff/semak/${x.enrollment_id}`} action="Semak" />)}
+          </Box>
+
+          <Box title="Permohonan affiliate" n={nAff}>
+            <p className="px-3.5 pt-2 text-xs text-muted">Nama dan emel pemohon. Luluskan atau tolak di modul Affiliate.</p>
+            {affRows.map((a, i) => <Person key={a.id} name={(a.profiles as unknown as { full_name: string } | null)?.full_name ?? "—"} sub={`${affEmel[i]} · kod ${a.code}`} right={`${age(a.created_at)} hari`} href="/admin/affiliate" action="Semak" />)}
           </Box>
 
           <Box title="Refund" n={nRefund}>

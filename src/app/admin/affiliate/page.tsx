@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { formatRM } from "@/lib/affiliate";
 import { decryptAkaun } from "@/lib/affiliate-bank";
 import { adminClient } from "@/lib/supabase/admin";
-import { PayForm, StatusForm } from "./ops-form";
+import { PayForm, StatusForm, TambahAffiliateForm } from "./ops-form";
 
 export const dynamic = "force-dynamic";
 const fmt = (iso: string) => new Intl.DateTimeFormat("ms-MY", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kuala_Lumpur" }).format(new Date(iso));
@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
 
   const [{ data: affRows, error: e1 }, { data: payRows }, { data: comRows }] = await Promise.all([
     db.from("affiliates")
-      .select("id, code, status, is_test, rate_pct, created_at, bank_name, bank_account_name, bank_account_enc, bank_account_last4, bank_updated_at, profiles!affiliates_user_id_fkey(full_name)")
+      .select("id, code, status, is_test, rate_pct, created_at, user_id, bank_name, bank_account_name, bank_account_enc, bank_account_last4, bank_updated_at, profiles!affiliates_user_id_fkey(full_name)")
       .eq("is_test", ujian).order("created_at", { ascending: false }),
     db.from("payouts").select("id, period, total_sen, status, paid_at, payment_ref, affiliates!inner(code, is_test)")
       .eq("affiliates.is_test", ujian).order("period", { ascending: false }).order("created_at", { ascending: false }).limit(200),
@@ -29,10 +29,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
       .eq("is_test", ujian).order("created_at", { ascending: false }).limit(100),
   ]);
 
-  const affs = (affRows ?? []).map((r) => {
+  // Emel pemohon dari auth.users (admin sahaja).
+  const emails = await Promise.all((affRows ?? []).map((r) => db.auth.admin.getUserById(r.user_id).then((x) => x.data.user?.email ?? "—")));
+  const affs = (affRows ?? []).map((r, i) => {
     let no: string | null = null;
     if (r.bank_account_enc && key) { try { no = decryptAkaun(r.bank_account_enc, key); } catch { no = null; } }
-    return { ...r, no, nama: (r.profiles as unknown as { full_name: string } | null)?.full_name ?? "—" };
+    return { ...r, no, emel: emails[i], nama: (r.profiles as unknown as { full_name: string } | null)?.full_name ?? "—" };
   });
   const menunggu = affs.filter((a) => a.status === "pending").length;
   const dueSum = (payRows ?? []).filter((p) => p.status === "due").reduce((t, p) => t + p.total_sen, 0);
@@ -51,11 +53,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
       <h2 className="mt-8 text-xl font-semibold">Menunggu tindakan</h2>
       <p className="mt-1 text-sm">Permohonan affiliate menunggu semakan: {menunggu}. Payout menunggu bayaran: {(payRows ?? []).filter((p) => p.status === "due").length} ({formatRM(dueSum)}).</p>
 
+      {!ujian && (
+        <>
+          <h2 className="mt-8 text-xl font-semibold">Tambah affiliate secara manual</h2>
+          <p className="mt-1 text-sm">Untuk pelajar yang belum mohon sendiri. Terus diluluskan. Pelajar perlu sudah ada akaun.</p>
+          <TambahAffiliateForm />
+        </>
+      )}
+
       <h2 className="mt-8 text-xl font-semibold">Affiliate & akaun bank</h2>
       {affs.length === 0 && <p className="mt-2 text-sm">Tiada affiliate dalam mod ini.</p>}
       {affs.map((r) => (
         <section key={r.id} className="mt-4 rounded-md border border-border bg-surface p-3 text-sm">
           <p className="font-semibold">{r.code} · {r.nama}</p>
+          <p className="text-muted">{r.emel}</p>
           <p className="text-muted">{STATUS[r.status] ?? r.status} · kadar {r.rate_pct}% · daftar {fmt(r.created_at)}</p>
           {r.bank_name ? (
             <div className="mt-2">
