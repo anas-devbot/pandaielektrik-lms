@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCourse } from "@/lib/course";
 import { enrollmentFor } from "@/lib/learning";
@@ -33,6 +34,10 @@ export default async function Page() {
   const fmt = new Intl.DateTimeFormat("ms-MY", { dateStyle: "long", timeZone: "Asia/Kuala_Lumpur" });
 
   if (!course || !enrollment) {
+    // Affiliate yang belum mendaftar kursus dibawa ke dashboard affiliate, bukan ke pembayaran kursus.
+    const supabase = await createClient();
+    const { data: aff } = await supabase.from("affiliates").select("id").maybeSingle();
+    if (aff) redirect("/affiliate/dashboard");
     return (
       <main className="mx-auto w-full max-w-2xl p-6">
         <h1 className="text-2xl font-semibold">Dashboard</h1>
