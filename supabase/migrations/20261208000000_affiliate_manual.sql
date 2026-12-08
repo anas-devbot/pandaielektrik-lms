@@ -8,7 +8,7 @@ alter table public.admin_actions add constraint admin_actions_action_check check
   ('manual_grant','extend_access','refund','refund_override','energize_approval','manual_submission','extra_attempts',
    'identity_verified','certificate_revoked','energize_cancelled','practical_result','telegram_link_set','config_changed','session_saved','phone_changed',
    'catalog_changed','staff_added','staff_role_changed','staff_deactivated',
-   'affiliate_approved','affiliate_rejected','affiliate_suspended','affiliate_payout_paid','affiliate_adjustment',
+   'affiliate_approved','affiliate_rejected','affiliate_suspended','affiliate_payout_paid','affiliate_adjustment','affiliate_bank_changed',
    'affiliate_created'));
 
 -- 2. Cipta affiliate untuk pelajar sedia ada, terus 'approved', kadar disalin dari config semasa.
