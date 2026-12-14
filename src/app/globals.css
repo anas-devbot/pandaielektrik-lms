@@ -57,6 +57,15 @@
   --color-warning: var(--warning);
   --color-error: var(--error);
   --color-info: var(--info);
+  /* Warna landing (14 Dis 2026): tetap, tidak ikut mod gelap. */
+  --color-navy: #0f2a5c;
+  --color-kuning: #f5c518;
+  --color-kuning-teks: #14181f;
+  --color-lpaper: #f7f7f4;
+  --color-lteks: #14181f;
+  --color-lkelabu: #5b6472;
+  --color-lgaris: #e3e5e8;
+  --color-lhijau: #1e8e4e;
   --font-sans: var(--font-source-sans);
   --font-serif: var(--font-fraunces);
 }

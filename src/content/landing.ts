@@ -1,103 +1,159 @@
-// Teks landing kursus DIY. Blok approved:false ialah penanda tempat yang menunggu AHZ: tidak dipaparkan kepada awam (hanya pratonton).
-// Dilarang: janji gaji/kerja, "layak", bonus/kuota rekaan (lihat scripts/test-landing-content.mjs). Sapaan "anda".
+// Teks landing kursus DIY, mengikut docs/landing-copy-2026-12.md (14 Dis 2026).
+// Blok approved:false = teks [ISI: …] dalam dokumen copy. TERSEMBUNYI sepenuhnya (bukan placeholder), tidak dipaparkan walaupun dalam pratonton.
+// Token {kurungan} diisi dari DB/config semasa render (lihat src/app/page.tsx). Baris dengan token tiada nilai dibuang.
+// Dilarang: janji gaji/kerja, "layak" sebagai dakwaan, bonus/kuota rekaan (lihat scripts/test-landing-content.mjs). Sapaan "anda".
 export type Block<T> = { approved: boolean; value: T };
+
+// Had keseluruhan halaman: maksimum 3 video (testimoni + sampel + demo). Jika tambah, kurangkan yang lain.
+export const LANDING_MAX_VIDEO = 3;
 
 export const LANDING = {
   hero: {
-    headline: "Faham elektrik rumah anda, selangkah demi selangkah",
-    sub: "Belajar sendiri mengikut masa anda. Latihan dan bimbingan disediakan oleh penceramah dan fasilitator bertauliah dari AHZ Teknik.",
+    image: { src: "/landing/hero-kelas.webp", alt: "Suasana kelas latihan elektrik AHZ", width: 1080, height: 598 },
+    h1: "Nak Pandai Elektrik? Jom Belajar Bersama Kami.",
+    sub: "Kursus Lengkap Pendawaian & Penyelenggaraan Elektrik 1 Fasa. Tiada asas elektrik? Tiada masalah. Kami mulakan dari asas.",
+    checks: [
+      "2 hari kelas LIVE Google Meet bersama Jurulatih dan Pembimbing AHZ Teknik, dengan sesi soal jawab terus",
+      "{bulan_akses} bulan akses laman pembelajaran, belajar mengikut masa anda",
+      "{video} video dan e-book {bab} bab",
+      "Latihan teori dan praktikal",
+      "Bimbingan tutor bertauliah",
+      "Penilaian dan sijil kursus AHZ",
+    ],
+    statStrip: ["{video} video", "{bab} bab e-book", "2 hari live", "{bulan_akses} bulan akses", "Sijil AHZ"],
+    priceLine: "{harga} untuk seluruh program. Bayar sekali sahaja.",
+    disclaimer: "Kursus ini untuk pembelajaran. Ia bukan lesen atau sijil kompetensi pendawaian.",
   },
-  learn: [
-    "Asas elektrik 1 fasa dan cara bekalan elektrik sampai ke rumah",
-    "Meter dan papan agihan (DB) 1 fasa: fungsi dan susunannya",
-    "Peralatan, langkah keselamatan, jenis kabel dan alat tambah",
-    "Cara guna clamp meter digital",
-    "Mengesan kabel yang tiada tanda, dan melukis skematik serta pelan pendawaian rumah",
-    "Pengenalan papan agihan 3 fasa dan cara membuat papan latihan",
-  ],
-  received: [
-    "Video pelajaran yang disusun ikut turutan, dengan nota PDF",
-    "Ujian akhir yang dijawab terus di laman ini",
-    "Semakan oleh fasilitator ke atas jawapan dan lukisan skematik anda",
-    "Sijil penyertaan atau pencapaian AHZ Teknik, dengan kod QR untuk disahkan",
-    "Belajar ikut masa sendiri, dan boleh tonton berulang kali",
-    "Bar kemajuan yang menunjukkan di mana anda berada dan apa langkah seterusnya",
-  ],
-  journey: [
-    { n: 1, title: "Daftar dan bayar", text: "Buat akaun, bayar sekali sahaja. Akses anda bermula pada tarikh bayaran." },
-    { n: 2, title: "Ambil bahan", text: "Muat turun ebook dan buka senarai video. Sertai kumpulan WhatsApp jika perlu bantuan tutor." },
-    { n: 3, title: "Belajar", text: "Tonton video ikut turutan. Bar kemajuan menunjukkan setakat mana anda sudah belajar." },
-    { n: 4, title: "Ujian akhir", text: "Dibuka selepas anda menonton sekurang-kurangnya 90% setiap video. Dijawab terus di laman ini." },
-    { n: 5, title: "Jawapan bertulis dan skematik", text: "Hantar jawapan bertulis dan lukisan skematik anda. Fasilitator menyemak dan memberi komen." },
-    { n: 6, title: "Pilih sijil", text: "Pilih teori sahaja, atau teori dan praktikal. Praktikal tidak wajib, dan kelulusannya dibuat sendiri oleh AHZ." },
-    { n: 7, title: "Terima sijil", text: "Sijil penyertaan atau pencapaian AHZ Teknik, dengan kod QR." },
-  ],
-  journeyBranches: [
-    { title: "Teori sahaja", text: "Terus dapat Sijil Pencapaian Teori." },
-    { title: "Teori dan praktikal (pilihan)", text: "Anda buat tugasan praktikal pada papan. AHZ menyemak dan meluluskan secara manual, kemudian keputusan praktikal direkod. Selepas itu anda dapat Sijil Teori dan Praktikal." },
-  ],
-  notFor: [
-    "Bukan lesen wireman, dan bukan lesen Suruhanjaya Tenaga.",
-    "Bukan sijil kompetensi. Ini sijil penyertaan atau pencapaian daripada AHZ Teknik.",
-    "Tidak memberi kebenaran untuk membuat kerja pendawaian yang dikawal Suruhanjaya Tenaga.",
-  ],
-  // Petikan asal peserta kelas langsung (31 Mac dan 1 April 2026), dengan kebenaran mereka (diberi semasa Google Meet).
-  // JANGAN tambah petikan yang menyebut peserta boleh/mampu/yakin membuat kerja pendawaian (peraturan 10; dijaga oleh ujian).
-  testimonials: {
-    approved: true,
-    value: [
-      { quote: "Kursus asas elektrik, walaupun online, memang boleh bagi kefahaman yang sangat jelas.", name: "Kornain Othman", featured: true },
-      { quote: "Saya dapat memahami setiap item yang digunakan dalam pendawaian elektrik single phase di rumah. Jadi tempat rujukan, sebab selama ini saya hanya menggunakan YouTube dan Google sahaja.", name: "Muhammad Nazmi bin Muhammad Fauzi", featured: false },
-      { quote: "Terima kasih cikgu kerana memberi penerangan yang ringkas dan padat.", name: "Lanun Darat", featured: false },
+  liveCard: {
+    title: "Bertanya terus kepada Jurulatih dan Pembimbing AHZ Teknik",
+    subtitle: "2 hari kelas LIVE melalui Google Meet",
+    text: "Selepas anda mula belajar sendiri, sertai 2 hari kelas live bersama Jurulatih dan Pembimbing AHZ Teknik. Inilah ruang untuk bertanya apa sahaja yang anda belum faham, terus kepada mereka yang berpengalaman dalam bidang elektrik.",
+    points: [
+      "Soal jawab terus dengan Jurulatih dan Pembimbing AHZ Teknik",
+      "Dari rumah anda, melalui Google Meet",
+      "Sesi live tidak direkod, jadi hadirlah untuk dapat manfaat penuh",
     ],
-  } as Block<{ quote: string; name: string; featured: boolean }[]>,
-  testimonialNote: "Petikan daripada mesej peserta kelas langsung Asas Elektrik AHZ Teknik, 31 Mac dan 1 April 2026, dengan kebenaran mereka.",
-  // Teks disusun Bos (13 Nov 2026) daripada CV Saiful. Saiful perlu baca sebelum deploy.
-  instructor: {
-    approved: true,
-    value: {
-      name: "Mohd Saiful Akmal bin A. Karim",
-      role: "Pakar Industri Kejuruteraan Elektrik & Pengurusan Fasiliti",
-      paragraphs: [
-        "Berpengalaman lebih 25 tahun dalam bidang kejuruteraan elektrik, pengurusan projek Mechanical & Electrical (M&E), penyelenggaraan fasiliti serta latihan teknikal.",
-        "Beliau merupakan Pengarah Mazateknik Sdn. Bhd. sejak tahun 2000 dan turut aktif sebagai perunding latihan elektrik serta pembangunan kemahiran teknikal.",
-        "Sepanjang kerjayanya, beliau terlibat dalam pelbagai projek dan operasi fasiliti utama termasuk KLIA, Menara Kawalan DCA, TNB, USIM, JKR serta fasiliti kerajaan dan institusi awam.",
-        "Dengan gabungan pengalaman pengurusan projek, kepakaran teknikal dan penglibatan langsung dalam industri, beliau membawa pendekatan latihan yang berteraskan pengalaman sebenar, aplikasi praktikal dan keperluan industri.",
+    note: "Selepas bayar, sertai kumpulan WhatsApp pelajar. Jurulatih dan Pembimbing AHZ Teknik akan maklumkan tarikh dan langkah seterusnya di situ. Setiap pelajar diberi peluang menyertai sesi live.",
+    sesiSeterusnya: "Sesi seterusnya: {tarikh}", // hanya jika tarikh sebenar wujud di /admin/kursus
+    syaratLayak: { approved: false, value: "Syarat layak live: [ISI: syarat tontonan untuk layak live, jika ada. Mesti ditulis sebelum pembeli bayar.]" } as Block<string>,
+  },
+  bukti: {
+    title: "Belajar daripada orang yang berpengalaman",
+    saiful: {
+      approved: true,
+      value: {
+        nama: "Mohd Saiful Akmal bin A. Karim",
+        teks: "Lebih 25 tahun dalam bidang elektrik. Saiful mengajar sendiri kursus ini bersama fasilitator bertauliah AHZ.",
+        chips: ["25+ tahun pengalaman", "Pengarah sejak 2000", "Projek M&E"],
+        photo: "/landing/saiful.webp" as string,
+      },
+    } as Block<{ nama: string; teks: string; chips: string[]; photo: string }>,
+    // Video testimoni: ID dari Bos. Copy mensyaratkan kebenaran bertulis peserta dalam video (belum disahkan dalam repo).
+    testimoniVideo: { approved: true, value: { judul: "Apa kata peserta terdahulu", label: "Peserta kelas langsung kami", youtubeId: "TghnCPOIkz4" } } as Block<{ judul: string; label: string; youtubeId: string }>,
+    petikanLabel: "Peserta kelas langsung Asas Elektrik, 31 Mac dan 1 April 2026",
+    // Petikan asal peserta kelas langsung, dengan kebenaran mereka. JANGAN tambah petikan yang menyebut peserta boleh/mampu/yakin membuat kerja pendawaian (peraturan 10).
+    petikan: [
+      { quote: "Kursus asas elektrik, walaupun online, memang boleh bagi kefahaman yang sangat jelas.", name: "Kornain Othman" },
+      { quote: "Saya dapat memahami setiap item yang digunakan dalam pendawaian elektrik single phase di rumah. Jadi tempat rujukan, sebab selama ini saya hanya menggunakan YouTube dan Google sahaja.", name: "Muhammad Nazmi bin Muhammad Fauzi" },
+      { quote: "Terima kasih cikgu kerana memberi penerangan yang ringkas dan padat.", name: "Lanun Darat" },
+    ],
+  },
+  untukSiapa: {
+    sesuai: {
+      title: "Sesuai untuk anda jika...",
+      items: [
+        "Anda tiada asas elektrik dan mahu mula dari awal",
+        "Anda pemilik rumah yang mahu faham sistem elektrik di rumah sendiri",
+        "Anda mahu berbincang dengan tukang elektrik dengan lebih yakin",
+        "Anda mahu belajar mengikut jadual sendiri sambil bekerja",
       ],
-      stats: [
-        { big: "25+", label: "Tahun pengalaman industri" },
-        { big: "2000", label: "Pengarah syarikat sejak" },
-        { big: "M&E", label: "Pengalaman projek & fasiliti" },
-      ],
-      photo: "/landing/saiful.webp" as string | null,
+      isi: { approved: false, value: "[ISI: tambahan daripada Saiful, jika ada]" } as Block<string>,
     },
-  } as Block<{ name: string; role: string; paragraphs: string[]; stats: { big: string; label: string }[]; photo: string | null }>,
-  // Templat: {hari_refund}, {peratus_refund}, {bulan_akses}, {soalan_ujian}, {markah_lulus}, {had_percubaan}, {hari_semakan}, {potongan}
-  // diisi dari courses.config semasa render (lihat statVars dalam src/lib/landing-shape.ts). Baris dengan nilai tiada dibuang.
-  // Faq dan refundNote disahkan Bos (13 Nov 2026): potongan refund RM5, semakan 5 hari bekerja.
-  faq: {
-    approved: true,
-    value: [
-      { q: "Kursus ini sesuai untuk siapa?", a: "Untuk sesiapa yang mahu memahami asas elektrik rumah 1 fasa: dari bekalan ke rumah, meter dan DB, sehingga kabel, peralatan dan skematik." },
-      { q: "Adakah ini kursus untuk menjadi pendawai berlesen?", a: "Tidak. Ini bukan lesen wireman atau lesen Suruhanjaya Tenaga, dan bukan sijil kompetensi. Anda mendapat sijil penyertaan atau pencapaian daripada AHZ Teknik. Kerja pendawaian yang dikawal Suruhanjaya Tenaga memerlukan pihak yang didaftarkan dan dibenarkan oleh Suruhanjaya Tenaga." },
-      { q: "Berapa lama saya boleh belajar?", a: "Anda ada akses selama {bulan_akses} bulan dari tarikh bayaran. Dalam tempoh itu anda boleh menonton dan mengulang video serta memuat turun nota PDF. Selepas akses tamat, video dan PDF ditutup, tetapi sijil dan rekod anda kekal sah." },
-      { q: "Bagaimana ujian akhir berfungsi?", a: "Ujian akhir dibuka selepas kesemua video selesai ditonton." },
-      { q: "Apa yang perlu saya hantar untuk disemak?", a: "Selepas lulus ujian akhir, anda menghantar jawapan subjektif dan skematik. Fasilitator menyemak dan memberi komen, dan anda boleh menghantar semula jika perlu diperbaiki. Semakan mengambil masa {hari_semakan} hari bekerja." },
-      { q: "Apa beza sijil teori sahaja dengan teori dan praktikal?", a: "Teori sahaja memberi Sijil Pencapaian Teori selepas anda lulus ujian dan semakan. Teori dan praktikal ialah pilihan tambahan: tugasan praktikal disemak dan dilulus secara manual oleh AHZ sebelum Sijil Teori dan Praktikal diberi. Anda memilih trek selepas teori lulus." },
-      { q: "Bagaimana kalau saya perlukan bantuan?", a: "Tanya tutor dan fasilitator melalui group WhatsApp program. Pautan sesi live dimaklumkan di sana juga." },
-      { q: "Mesti tonton video mengikut turutan?", a: "Disyorkan tonton mengikut turutan." },
-      { q: "Bagaimana kalau kursus ini tidak sesuai dengan saya?", a: "Anda boleh memohon bayaran balik dalam {hari_refund} hari dari tarikh bayaran. Lihat bahagian Bayaran balik di atas." },
-      { q: "Bagaimana saya membayar?", a: "Bayaran dibuat secara dalam talian." },
+    bukan: {
+      title: "Kursus ini bukan untuk anda jika...",
+      items: [
+        "Anda mahu mendapatkan lesen atau kelayakan pendawai berdaftar daripada kursus ini",
+        "Anda mahu menjalankan kerja pendawaian untuk orang lain atau untuk dijual",
+      ],
+    },
+    boleh: {
+      approved: false,
+      value: {
+        title: "Apa yang boleh dan tidak boleh dibuat selepas kursus",
+        items: ["Selepas kursus anda boleh: [ISI: Saiful senaraikan kerja asas yang sesuai untuk DIY]", "Kerja yang mesti dibuat oleh pendawai berdaftar: [ISI: Saiful senaraikan mengikut peraturan Suruhanjaya Tenaga]"],
+      },
+    } as Block<{ title: string; items: string[] }>,
+    nota: "Sijil AHZ ialah sijil penyertaan atau pencapaian kursus. Ia bukan lesen dan bukan sijil kompetensi.",
+  },
+  langkah: {
+    title: "Bagaimana kursus ini berjalan",
+    steps: [
+      { n: 1, title: "Daftar dan bayar", text: "Cipta akaun dan bayar {harga} untuk seluruh program. Anda terus mendapat akses {bulan_akses} bulan. Bayar melalui FPX, kad atau e-wallet." },
+      { n: 2, title: "Sertai kumpulan WhatsApp pelajar (wajib) dan mula belajar", text: "Jurulatih dan Pembimbing AHZ Teknik akan maklumkan langkah seterusnya di sana. Sementara menunggu, tonton video dan baca e-book mengikut masa anda." },
+      { n: 3, title: "Sertai kelas live 2 hari", text: "Bertanya terus kepada Jurulatih dan Pembimbing AHZ Teknik melalui Google Meet. Sesi live diadakan selepas 3 hari dari tarikh pendaftaran, mengikut jadual yang diumumkan dalam kumpulan." },
+      { n: 4, title: "Dinilai dan terima sijil", text: "Ujian akhir dibuka apabila anda menonton sekurang-kurangnya 90% setiap video. Tugasan anda disemak dalam {hari_semakan} hari bekerja. Jika lulus, anda terima sijil kursus AHZ dengan kod QR semakan." },
     ],
-  } as Block<{ q: string; a: string }[]>,
-  refundNote: {
+    nota: "Bagi trek praktikal, anda tidak boleh memasukkan bekalan elektrik sehingga AHZ memberi kebenaran.",
+  },
+  video: {
     approved: true,
-    value: [
-      "Anda boleh memohon bayaran balik dalam {hari_refund} hari dari tarikh bayaran. Permohonan dibuat dalam akaun anda dan disemak secara automatik: kemajuan pembelajaran anda tidak melebihi {peratus_refund}%, anda belum menghantar apa-apa untuk disemak, dan belum membuat percubaan ujian akhir.",
-      "Jika lulus semakan, sistem menyediakan surat permohonan. Anda menandatanganinya dan memuat naiknya semula. AHZ Teknik menyemak permohonan itu, dan jika diluluskan, bayaran balik dibuat melalui pindahan bank.",
-      "Jumlah yang dipulangkan ialah jumlah yang anda bayar tolak {potongan} untuk kos pemprosesan bayaran.",
-      "Jika permohonan anda tidak lulus semakan automatik, hubungi admin dan kes anda akan dilihat secara berasingan.",
-      "Bila bayaran balik diluluskan, akses anda ditutup dan sijil yang telah dikeluarkan (jika ada) dibatalkan.",
+    title: "Tengok sendiri sebelum anda daftar",
+    // Sampel: bukan salah satu 30 video unlisted (disahkan dalam DB produksi). Demo: video pertama daripada senarai main (2 video).
+    // Video kedua demo tidak dipaparkan kerana had 3 video; dipautkan melalui playlistUrl.
+    items: [
+      { judul: "Cuba satu pelajaran percuma", teks: "Tonton satu pelajaran sebenar daripada kursus ini dan nilai sendiri cara Jurulatih dan Pembimbing AHZ Teknik mengajar.", youtubeId: "7fzT1okkphk" },
+      { judul: "Hasil kerja pelajar terdahulu", label: "Demo pelajar kursus terdahulu", youtubeId: "gbUt0Y2_XwU" },
     ],
-  } as Block<string[]>,
+    playlistUrl: "https://www.youtube.com/playlist?list=PLV6eS7vlPetQ",
+    playlistLabel: "Lihat semua demo pelajar",
+  },
+  dipelajari: {
+    title: "Apa yang anda akan pelajari",
+    items: [
+      "Asas elektrik 1 fasa dan cara bekalan sampai ke rumah anda",
+      "Meter dan papan agihan (DB) 1 fasa: fungsi dan susunannya",
+      "Peralatan, langkah keselamatan, jenis kabel dan alat tambah",
+      "Cara guna clamp meter digital",
+      "Mengesan kabel yang tiada tanda, dan melukis skematik serta pelan pendawaian rumah",
+      "Pengenalan papan agihan 3 fasa dan cara membuat papan latihan",
+    ],
+    isi: { approved: false, value: "[ISI: satu baris tentang penyelenggaraan. Saiful tambah.]" } as Block<string>,
+  },
+  dapat: {
+    title: "Apa yang anda dapat",
+    items: [
+      "30 video pelajaran dan e-book 19 bab (nota PDF)",
+      "2 hari kelas live bersama Jurulatih dan Pembimbing AHZ Teknik dengan sesi soal jawab",
+      "Latihan teori dan praktikal",
+      "Ujian akhir dalam talian ({soalan_ujian} soalan) dan semakan tugasan oleh fasilitator",
+      "Sijil kursus AHZ dengan kod QR semakan",
+      "Akses {bulan_akses} bulan dengan bar kemajuan, dan bimbingan tutor melalui kumpulan WhatsApp",
+    ],
+  },
+  faq: [
+    { q: "Saya tiada asas elektrik. Boleh ikut?", a: ["Boleh. Kursus ini bermula dari asas, dan anda boleh bertanya terus kepada Jurulatih dan Pembimbing AHZ Teknik dalam sesi live."] },
+    {
+      q: "Bila kelas live diadakan, dan adakah ia direkod?",
+      a: ["Kelas live 2 hari diadakan selepas 3 hari dari tarikh pendaftaran anda, mengikut jadual yang diumumkan dalam kumpulan WhatsApp pelajar. Sesi live tidak direkod. Jurulatih dan Pembimbing AHZ Teknik memastikan setiap pelajar berpeluang menyertainya."],
+      isi: { approved: false, value: "[ISI: syarat tontonan untuk layak live, jika ada]" } as Block<string>,
+    },
+    { q: "Kenapa saya mesti sertai kumpulan WhatsApp?", a: ["Di situlah Jurulatih dan Pembimbing AHZ Teknik maklumkan jadual, pautan Google Meet dan langkah seterusnya. Nombor telefon ahli kumpulan boleh dilihat oleh ahli lain."] },
+    { q: "Adakah kursus ini memberi lesen?", a: ["Tidak. Sijil AHZ ialah sijil penyertaan atau pencapaian kursus. Ia bukan lesen dan bukan sijil kompetensi. Kerja yang mesti dibuat oleh pendawai berdaftar tidak boleh dibuat atas dasar kursus ini."] },
+    { q: "Berapa lama akses saya, dan bagaimana ujian akhir?", a: ["Akses {bulan_akses} bulan. Ujian akhir ({soalan_ujian} soalan) dibuka selepas anda menonton sekurang-kurangnya 90% setiap video. Tugasan anda disemak dalam {hari_semakan} hari bekerja."] },
+    {
+      q: "Boleh dapat bayaran balik?",
+      a: ["Boleh, dalam tempoh {hari_refund} hari selepas bayar dan sebelum anda menyertai kelas live. Selepas anda menyertai kelas live, tiada bayaran balik. Terma penuh ada dalam Terma & Syarat."],
+      isi: { approved: false, value: "[ISI: potongan RM5 kos pemprosesan, hanya jika masih terpakai]" } as Block<string>,
+    },
+  ],
+  ctaAkhir: {
+    title: "Sedia untuk faham elektrik dengan betul?",
+    text: "{harga} untuk seluruh program: video, e-book, 2 hari kelas live, ujian dan sijil AHZ.",
+    note: "Bayaran balik dalam {hari_refund} hari selepas bayar dan sebelum menyertai kelas live.",
+  },
+  footer: {
+    org: "Pandai Elektrik ialah program latihan AHZ Teknik.",
+    orgIsi: { approved: false, value: "[ISI: satu ayat tentang hubungan dengan AHZ Training Centre, Saiful tetapkan]" } as Block<string>,
+    emelIsi: { approved: false, value: "[ISI: alamat emel]" } as Block<string>,
+  },
 } as const;
