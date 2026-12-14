@@ -27,7 +27,7 @@ export const LANDING = {
     { n: 1, title: "Daftar dan bayar", text: "Buat akaun, bayar sekali sahaja. Akses anda bermula pada tarikh bayaran." },
     { n: 2, title: "Ambil bahan", text: "Muat turun ebook dan buka senarai video. Sertai kumpulan WhatsApp jika perlu bantuan tutor." },
     { n: 3, title: "Belajar", text: "Tonton video ikut turutan. Bar kemajuan menunjukkan setakat mana anda sudah belajar." },
-    { n: 4, title: "Ujian akhir", text: "Dibuka selepas anda habis menonton setiap video. Dijawab terus di laman ini." },
+    { n: 4, title: "Ujian akhir", text: "Dibuka selepas anda menonton sekurang-kurangnya 90% setiap video. Dijawab terus di laman ini." },
     { n: 5, title: "Jawapan bertulis dan skematik", text: "Hantar jawapan bertulis dan lukisan skematik anda. Fasilitator menyemak dan memberi komen." },
     { n: 6, title: "Pilih sijil", text: "Pilih teori sahaja, atau teori dan praktikal. Praktikal tidak wajib, dan kelulusannya dibuat sendiri oleh AHZ." },
     { n: 7, title: "Terima sijil", text: "Sijil penyertaan atau pencapaian AHZ Teknik, dengan kod QR." },

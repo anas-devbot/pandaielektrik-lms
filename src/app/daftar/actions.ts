@@ -1,7 +1,9 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PRIVACY_VERSION } from "@/content/privacy";
+import { EMEL_COOKIE, selepasDaftar } from "@/lib/konversi";
 import { periksaKataLaluan } from "@/lib/password";
 import { normalNamaPenuh, periksaNamaPenuh } from "@/lib/nama";
 import { JANTINA, JULAT_UMUR, NEGERI, nilaiPilihan, normalTelefon, periksaDaerah, periksaPilihan, periksaTelefon } from "@/lib/profil";
@@ -39,8 +41,8 @@ export async function daftar(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   // Pautan pengesahan emel melalui /auth/callback (tukar kod kepada sesi), bukan terus ke laman utama.
   const base = process.env.NEXT_PUBLIC_SITE_URL;
-  // Destinasi tetap sahaja (bukan parameter bebas): pelajar ke /dashboard, pendaftaran affiliate ke /affiliate/dashboard.
-  const selepas = form.get("tujuan") === "affiliate" ? "/affiliate/dashboard" : "/dashboard";
+  // Destinasi tetap sahaja (lihat selepasDaftar): /beli untuk pelajar, /affiliate/dashboard untuk affiliate.
+  const selepas = selepasDaftar(form.get("tujuan") === "affiliate", form.get("next"));
   const { data, error } = await supabase.auth.signUp({
     email, password,
     options: {
@@ -52,5 +54,9 @@ export async function daftar(_: FormState, form: FormData): Promise<FormState> {
     },
   });
   if (error) return { ...keep, error: "Pendaftaran gagal. Semak maklumat anda dan cuba lagi." };
+  if (!data.session) {
+    // Emel sahaja disimpan (cookie 1 jam) untuk butang "Hantar semula emel" di /daftar/semak-emel.
+    (await cookies()).set(EMEL_COOKIE, email, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 });
+  }
   redirect(data.session ? selepas : "/daftar/semak-emel");
 }
