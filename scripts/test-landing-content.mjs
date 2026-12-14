@@ -1,7 +1,7 @@
 // Pengawal teks landing (Sprint B, copy 14 Dis 2026): tiada janji terlarang, blok [ISI] tersembunyi, token dikenali, pautan WA betul.
 // Jalankan: node --experimental-strip-types scripts/test-landing-content.mjs
 import assert from "node:assert/strict";
-import { LANDING } from "../src/content/landing.ts";
+import { LANDING, LANDING_MAX_VIDEO } from "../src/content/landing.ts";
 import { statVars, shapeStats, fill } from "../src/lib/landing-shape.ts";
 import { waLink, WA_ADMIN_NOMBOR } from "../src/lib/landing-wa.ts";
 
@@ -55,6 +55,16 @@ for (const x of tampil(LANDING)) {
 const kosong = { ...statVars(shapeStats({ lessons: 1, chapters: 1, config: {} }), () => ""), video: "1", bab: "1", harga: "RM1", tarikh: null };
 assert.equal(fill(LANDING.hero.checks[1], kosong), null);
 assert.equal(fill(LANDING.liveCard.sesiSeterusnya, kosong), null, "tarikh sesi tiada = baris disembunyikan");
+
+// Video: had keseluruhan halaman (sampel + demo + testimoni), ID dikenali, tiada iframe di luar facade.
+const videoDipaparkan = [
+  ...(LANDING.video.approved ? LANDING.video.items.filter((i) => i.youtubeId) : []),
+  ...(LANDING.bukti.testimoniVideo.approved && LANDING.bukti.testimoniVideo.value.youtubeId ? [LANDING.bukti.testimoniVideo.value] : []),
+];
+assert.ok(videoDipaparkan.length <= LANDING_MAX_VIDEO, `video melebihi had ${LANDING_MAX_VIDEO}`);
+assert.ok(videoDipaparkan.every((v) => /^[\w-]{11}$/.test(v.youtubeId)), "ID YouTube mesti 11 aksara");
+assert.ok(LANDING.hero.image.src.endsWith(".webp") && LANDING.hero.image.alt.length > 0, "gambar hero WebP dengan teks alt");
+assert.ok(LANDING.video.playlistUrl.startsWith("https://www.youtube.com/playlist?list="), "pautan playlist demo");
 
 // Pautan WhatsApp admin (bukan kumpulan pelajar)
 const wa = waLink("facebook");

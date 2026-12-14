@@ -65,7 +65,7 @@ export function Petikan() {
   );
 }
 
-// Video: facade, iframe youtube-nocookie hanya selepas klik. Hanya dipaparkan bila ID wujud dan approved.
+// Video: facade, iframe youtube-nocookie hanya selepas klik. Had halaman ialah LANDING_MAX_VIDEO (lihat content/landing.ts).
 export function VideoSection() {
   const v = LANDING.video;
   const items = v.items.filter((i) => i.youtubeId);
@@ -73,14 +73,26 @@ export function VideoSection() {
   return (
     <Section title={v.title}>
       <div className="flex flex-col gap-6">
-        {items.slice(0, 3).map((i) => (
+        {items.map((i) => (
           <div key={i.youtubeId}>
             <p className="font-semibold">{i.judul}</p>
             <LandingVideo youtubeId={i.youtubeId} title={i.judul} />
           </div>
         ))}
       </div>
+      <p className="mt-4 text-sm"><a className="font-bold underline underline-offset-4" href={v.playlistUrl} target="_blank" rel="noopener noreferrer">{v.playlistLabel}</a></p>
     </Section>
+  );
+}
+
+export function TestimoniVideo() {
+  const t = LANDING.bukti.testimoniVideo;
+  if (!t.approved || !t.value.youtubeId) return null;
+  return (
+    <figure>
+      <LandingVideo youtubeId={t.value.youtubeId} title={t.value.judul} />
+      <figcaption className="mt-2 text-sm text-lkelabu">{t.value.label}</figcaption>
+    </figure>
   );
 }
 

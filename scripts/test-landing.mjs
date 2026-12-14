@@ -35,6 +35,10 @@ ok(text.includes(`${cfg.mcq_count} soalan`), "bilangan soalan ujian dari config"
 ok(text.includes("90%"), "syarat 90% setiap video");
 ok(!/\{\w+\}/.test(text), "tiada token templat tertinggal");
 ok(html.includes("https://wa.me/60139132763"), "butang WhatsApp admin (nombor admin)");
+ok(html.includes("/landing/hero-kelas.webp"), "gambar hero dipaparkan");
+ok((html.match(/Main video:/g) ?? []).length === 3, "tiga facade video (had 3)");
+ok(!html.includes("youtube-nocookie.com/embed"), "iframe YouTube tiada sebelum klik (facade)");
+ok(html.includes("youtube.com/playlist?list=PLV6eS7vlPetQ"), "pautan playlist demo");
 ok(!html.includes("chat.whatsapp.com/CQ79V5OFc5mChxAO6HkSHf"), "tiada pautan kumpulan pelajar di landing");
 ok(!html.includes('href="/beli"'), "jualan ditutup: tiada pautan /beli untuk awam");
 ok(text.includes("pendaftaran belum dibuka"), "mesej pendaftaran belum dibuka");

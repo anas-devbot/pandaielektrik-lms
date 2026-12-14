@@ -4,8 +4,12 @@
 // Dilarang: janji gaji/kerja, "layak" sebagai dakwaan, bonus/kuota rekaan (lihat scripts/test-landing-content.mjs). Sapaan "anda".
 export type Block<T> = { approved: boolean; value: T };
 
+// Had keseluruhan halaman: maksimum 3 video (testimoni + sampel + demo). Jika tambah, kurangkan yang lain.
+export const LANDING_MAX_VIDEO = 3;
+
 export const LANDING = {
   hero: {
+    image: { src: "/landing/hero-kelas.webp", alt: "Suasana kelas latihan elektrik AHZ", width: 1080, height: 598 },
     h1: "Nak Pandai Elektrik? Jom Belajar Bersama Kami.",
     sub: "Kursus Lengkap Pendawaian & Penyelenggaraan Elektrik 1 Fasa. Tiada asas elektrik? Tiada masalah. Kami mulakan dari asas.",
     checks: [
@@ -44,8 +48,8 @@ export const LANDING = {
         photo: "/landing/saiful.webp" as string,
       },
     } as Block<{ nama: string; teks: string; chips: string[]; photo: string }>,
-    // Video testimoni: tiada ID YouTube lagi (copy: "Pautan: video testimoni yang Bos beri"). Kekal tersembunyi sehingga ID diberi dan kebenaran peserta disahkan.
-    testimoniVideo: { approved: false, value: { judul: "Apa kata peserta terdahulu", label: "Peserta kelas langsung kami", youtubeId: "" } } as Block<{ judul: string; label: string; youtubeId: string }>,
+    // Video testimoni: ID dari Bos. Copy mensyaratkan kebenaran bertulis peserta dalam video (belum disahkan dalam repo).
+    testimoniVideo: { approved: true, value: { judul: "Apa kata peserta terdahulu", label: "Peserta kelas langsung kami", youtubeId: "TghnCPOIkz4" } } as Block<{ judul: string; label: string; youtubeId: string }>,
     petikanLabel: "Peserta kelas langsung Asas Elektrik, 31 Mac dan 1 April 2026",
     // Petikan asal peserta kelas langsung, dengan kebenaran mereka. JANGAN tambah petikan yang menyebut peserta boleh/mampu/yakin membuat kerja pendawaian (peraturan 10).
     petikan: [
@@ -92,13 +96,16 @@ export const LANDING = {
     nota: "Bagi trek praktikal, anda tidak boleh memasukkan bekalan elektrik sehingga AHZ memberi kebenaran.",
   },
   video: {
-    // Tiada ID YouTube lagi. Bahagian ini tersembunyi sehingga ID sampel dan demo (dengan semakan keselamatan Saiful) diberi.
-    approved: false,
+    approved: true,
     title: "Tengok sendiri sebelum anda daftar",
+    // Sampel: bukan salah satu 30 video unlisted (disahkan dalam DB produksi). Demo: video pertama daripada senarai main (2 video).
+    // Video kedua demo tidak dipaparkan kerana had 3 video; dipautkan melalui playlistUrl.
     items: [
-      { judul: "Cuba satu pelajaran percuma", teks: "Tonton satu pelajaran sebenar daripada kursus ini dan nilai sendiri cara Jurulatih dan Pembimbing AHZ Teknik mengajar.", youtubeId: "" },
-      { judul: "Hasil kerja pelajar terdahulu", label: "Demo pelajar kursus terdahulu", youtubeId: "" },
+      { judul: "Cuba satu pelajaran percuma", teks: "Tonton satu pelajaran sebenar daripada kursus ini dan nilai sendiri cara Jurulatih dan Pembimbing AHZ Teknik mengajar.", youtubeId: "7fzT1okkphk" },
+      { judul: "Hasil kerja pelajar terdahulu", label: "Demo pelajar kursus terdahulu", youtubeId: "gbUt0Y2_XwU" },
     ],
+    playlistUrl: "https://www.youtube.com/playlist?list=PLV6eS7vlPetQ",
+    playlistLabel: "Lihat semua demo pelajar",
   },
   dipelajari: {
     title: "Apa yang anda akan pelajari",

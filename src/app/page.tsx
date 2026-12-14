@@ -10,7 +10,7 @@ import { getLandingStats } from "@/lib/landing-stats";
 import { fill, statVars, type Vars } from "@/lib/landing-shape";
 import { ATTR_COOKIE, decodeAttr } from "@/lib/konversi";
 import { waLink } from "@/lib/landing-wa";
-import { BTN_KEDUA, BTN_UTAMA, Bullets, Checklist, Faq, Footer, Petikan, Saiful, Section, VideoSection } from "@/components/landing/sections";
+import { BTN_KEDUA, BTN_UTAMA, Bullets, Checklist, Faq, Footer, Petikan, Saiful, Section, TestimoniVideo, VideoSection } from "@/components/landing/sections";
 import { StickyCta } from "@/components/landing/sticky-cta";
 
 export const dynamic = "force-dynamic"; // katalog dan tarikh live dikemas kini admin tanpa deploy (cache dibatal melalui tag "landing")
@@ -79,6 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ u
               <p className="text-sm font-bold text-navy">{main.title}</p>
               <h1 id="hero-h1" className="mt-2 text-[30px] font-bold leading-[1.15] md:text-5xl">{LANDING.hero.h1}</h1>
               <p className="mt-3 text-base leading-relaxed md:text-[17px]">{LANDING.hero.sub}</p>
+              <Image src={LANDING.hero.image.src} alt={LANDING.hero.image.alt} width={LANDING.hero.image.width} height={LANDING.hero.image.height} priority sizes="(min-width: 672px) 672px, 100vw" className="mt-6 h-auto w-full rounded-xl" />
               <div className="mt-5"><Checklist items={heroChecks} /></div>
               {heroStrip.length > 0 && (
                 <ul className="mt-5 flex flex-wrap gap-2" aria-label="Ringkasan kursus">
@@ -113,6 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ u
             <Section title={LANDING.bukti.title}>
               <div className="flex flex-col gap-5">
                 {tampil(LANDING.bukti.saiful) && <Saiful />}
+                <TestimoniVideo />
                 <Petikan />
               </div>
             </Section>
