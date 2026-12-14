@@ -8,6 +8,7 @@ import { getCourse } from "@/lib/course";
 import { salesOpen } from "@/lib/sales";
 import { createPaymentIntent } from "@/lib/bayarcash";
 import { REF_COOKIE, decodeRefCookie, isSelfReferral, withinWindow } from "@/lib/affiliate";
+import { ATTR_COOKIE, decodeAttr, utmUntukPesanan } from "@/lib/konversi";
 import { TERMS_VERSION } from "@/content/terms";
 import type { FormState } from "../daftar/actions";
 
@@ -34,7 +35,7 @@ async function resolveReferral(db: ReturnType<typeof adminClient>, course: { con
 export async function buatPesanan(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/log-masuk?next=%2Fbeli");
+  if (!user) redirect("/daftar?next=/beli");
   if (!salesOpen(user.email)) return { error: "Pendaftaran belum dibuka." };
   if (form.get("terms") !== "on") return { error: "Anda mesti bersetuju dengan terma dan syarat sebelum bayar." };
 
@@ -48,11 +49,12 @@ export async function buatPesanan(_: FormState, form: FormData): Promise<FormSta
   // ASSUMPTION: format/panjang order_number belum disahkan dengan Bayarcash (ujian live).
   const orderNumber = `PE${randomBytes(7).toString("hex").toUpperCase()}`;
   const referral = await resolveReferral(db, course, { id: user.id, email: user.email ?? "" });
+  const attr = decodeAttr((await cookies()).get(ATTR_COOKIE)?.value); // UTM dari landing (last-click); fbclid tiada kolum
   const { data: order, error } = await db.from("orders").insert({
     user_id: user.id, course_id: course.id, order_number: orderNumber,
     amount: course.price, currency: course.currency,
     terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION,
-    referral_code: referral,
+    referral_code: referral, ...utmUntukPesanan(attr),
   }).select("id").single();
   if (error || !order) return { error: "Tidak dapat mencipta pesanan. Cuba lagi." };
 

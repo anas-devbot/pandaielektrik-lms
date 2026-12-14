@@ -65,7 +65,7 @@ export default async function Home() {
               <p className="mt-5 font-serif text-3xl font-semibold"><span className="font-sans text-base font-normal text-muted">Hanya</span> {rm(main.price)} <span className="font-sans text-base font-normal text-muted">untuk seluruh program</span></p>
               <p className="mt-1 text-sm">Bayaran tertakluk kepada <Link className="font-semibold text-gold-text underline underline-offset-4" href="/terma">terma dan syarat</Link>.</p>
               {open
-                ? <Link href="/beli" className={buttonClass("primary", "mt-4 sm:w-auto")}>{ctaLabel}</Link>
+                ? <Link href="/daftar?next=/beli" className={buttonClass("primary", "mt-4 sm:w-auto")}>{ctaLabel}</Link>
                 : <p className="mt-4 rounded-md border border-border bg-surface p-3">Pendaftaran belum dibuka. Sila kembali tidak lama lagi.</p>}
               {main.cta_url && (
                 <>
@@ -130,7 +130,7 @@ export default async function Home() {
         )}
       </main>
 
-      {main && open && <StickyCta href="/beli" label={ctaLabel} priceText={rm(main.price)} />}
+      {main && open && <StickyCta href="/daftar?next=/beli" label={ctaLabel} priceText={rm(main.price)} />}
     </>
   );
 }
